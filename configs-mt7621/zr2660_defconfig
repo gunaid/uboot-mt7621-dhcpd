@@ -1,0 +1,14 @@
+--flash NMBM
+--mtdparts "512k(u-boot),512k(u-boot-env),512k(factory),-(firmware)"
+--model "Z-ROUTER ZR-2660"
+--board-name "ZR-2660"
+--kernel-offset 0x180000
+--reset-pin 18
+--sysled-pin 17
+--sysled2-pin 15
+--cpufreq 880
+--ramfreq 1200
+--ddrparam DDR3-256MiB
+--oldparam false
+--baudrate 115200
+--yes
