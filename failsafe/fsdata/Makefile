@@ -9,6 +9,10 @@ obj-y += 404.o
 FILE_404.o := 404.html
 FSPATH_404.o := 404.html
 
+obj-y += advanced.o
+FILE_advanced.o := advanced.html
+FSPATH_advanced.o := advanced.html
+
 obj-y += booting.o
 FILE_booting.o := booting.html
 FSPATH_booting.o := booting.html

@@ -1,0 +1,45 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="page_advanced_title">Advanced recovery</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/main.js"></script>
+</head>
+
+<body onload="appInit('advanced')">
+    <div id="m">
+        <h1 data-i18n="h_advanced">ADVANCED RECOVERY</h1>
+        <p data-i18n="advanced_intro">Advanced recovery tools. For normal system flashing use the Firmware upgrade page.</p>
+        <div class="adv-grid">
+            <a class="adv-card" href="/uboot.html">
+                <h3 data-i18n="nav_uboot">U-Boot update</h3>
+                <div class="adv-card-desc" data-i18n-html="card_uboot_desc">Full U-Boot image (SPL + U-Boot).</div>
+            </a>
+            <a class="adv-card" href="/initramfs.html">
+                <h3 data-i18n="nav_initramfs">Initramfs boot</h3>
+                <div class="adv-card-desc" data-i18n-html="card_initramfs_desc">Boot an initramfs image from RAM.</div>
+            </a>
+            <a class="adv-card danger" href="/factory.html">
+                <h3 data-i18n="nav_factory">Factory update</h3>
+                <div class="adv-card-desc" data-i18n-html="card_factory_desc">Restore the factory partition.</div>
+            </a>
+            <a class="adv-card" href="/backup.html">
+                <h3 data-i18n="nav_backup">Backup</h3>
+                <div class="adv-card-desc" data-i18n-html="card_backup_desc">Download partition or full-flash backups.</div>
+            </a>
+            <a class="adv-card" href="/reboot.html" data-confirm-key="reboot_confirm">
+                <h3 data-i18n="nav_reboot">Reboot</h3>
+                <div class="adv-card-desc" data-i18n-html="card_reboot_desc">Reboot the device.</div>
+            </a>
+        </div>
+        <div class="file-help-wrap">
+            <div class="file-help" data-i18n-html="advanced_note"></div>
+        </div>
+    </div>
+    <div id="version"></div>
+</body>
+
+</html>

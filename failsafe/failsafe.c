@@ -346,14 +346,24 @@ static void result_handler(enum httpd_uri_handler_status status,
 	if (status == HTTP_CB_CLOSED) {
 		if (upgrade_success) {
 			/*
-			 * Force-reset all TCP connections and reboot immediately.
-			 * tcp_close_all_conn() uses graceful FIN close, which
-			 * may never complete if the browser client is already
-			 * waiting on the JS side.  Without this direct reset
-			 * call, net_loop(TCP) never exits and the reset in
-			 * do_httpd() is unreachable.
+			 * Close all HTTP connections first.  Firmware, U-Boot and
+			 * factory updates reboot from do_httpd(); initramfs must
+			 * instead be booted from RAM here, before the unconditional
+			 * reset below can run.
 			 */
 			tcp_close_all_conn();
+
+			if (fw_type == FAILSAFE_FW_INITRAMFS) {
+				char cmd[64];
+
+				printf("Booting initramfs from 0x%lx\n",
+				       (ulong)upload_data);
+				snprintf(cmd, sizeof(cmd), "bootm 0x%lx",
+					 (ulong)upload_data);
+				run_command(cmd, 0);
+				printf("initramfs boot failed\n");
+			}
+
 			do_reset(NULL, 0, 0, NULL);
 		}
 	}
@@ -431,6 +441,7 @@ int start_web_failsafe(void)
 		httpd_register_uri_handler(inst, "/uboot.html", &html_handler, NULL);
 		httpd_register_uri_handler(inst, "/backup.html", &html_handler, NULL);
 		httpd_register_uri_handler(inst, "/reboot.html", &html_handler, NULL);
+		httpd_register_uri_handler(inst, "/advanced.html", &html_handler, NULL);
 	}
 
 	httpd_register_uri_handler(inst, "", &not_found_handler, NULL);

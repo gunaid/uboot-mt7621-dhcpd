@@ -444,15 +444,19 @@ function upload(n) {
             t, i;
         for (navigator.languages && navigator.languages.length ? n = navigator.languages : navigator.language && (n = [navigator.language]), t = 0; t < n.length; t++) {
             if (i = (n[t] || "").toLowerCase(), i.indexOf("zh") === 0) return "zh";
-            if (i.indexOf("ru") === 0) return "ru"
+            if (i.indexOf("ru") === 0) return "ru";
+            if (i.indexOf("ar") === 0) return "ar";
+            if (i.indexOf("en") === 0) return "en"
         }
-        return "en"
+        return "ar"
     }
 
     function h() {
-        t.langPref = r(f, "auto");
-        t.lang = t.langPref === "zh" || t.langPref === "en" || t.langPref === "ru" ? t.langPref : y();
-        document.documentElement.lang = t.lang
+        t.langPref = r(f, "ar");
+        t.lang = t.langPref === "ar" || t.langPref === "zh" || t.langPref === "en" || t.langPref === "ru" ? t.langPref : y();
+        var root = document.documentElement;
+        root.lang = t.lang;
+        root.dir = t.lang === "ar" ? "rtl" : "ltr"
     }
 
     function n(n) {
@@ -468,7 +472,7 @@ function upload(n) {
         if (i = (location.pathname || "").toLowerCase(), i === "/" || i.indexOf("index.html") >= 0 ? document.title = n("page_firmware_title") : i.indexOf("uboot.html") >= 0 ? document.title = n("page_uboot_title") : i.indexOf("initramfs.html") >= 0 ? document.title = n("page_initramfs_title") : i.indexOf("flashing.html") >= 0 ? document.title = n("page_flashing_title") : i.indexOf("booting.html") >= 0 ? document.title = n("page_booting_title") : i.indexOf("fail.html") >= 0 ? document.title = n("page_fail_title") : i.indexOf("success.html") >= 0 ? document.title = n("page_success_title") : i.indexOf("404") >= 0 && (document.title = n("page_404_title")), f = document.querySelector(".app-shell"), f) {
             for (rt = f.querySelector(".app-brand"), rt && (rt.textContent = n("brand")), ut = f.querySelectorAll("[data-nav-key]"), a = 0; a < ut.length; a++) ft = ut[a], et = ft.getAttribute("data-nav-key"), et && (ft.textContent = n(et));
             if (ot = f.querySelector('[data-i18n="ctl_language"]'), ot && (ot.textContent = n("ctl_language")), st = f.querySelector('[data-i18n="ctl_theme"]'), st && (st.textContent = n("ctl_theme")), v = document.getElementById("lang-select"), v)
-                for (y = 0; y < v.options.length; y++) r = v.options[y], r.value === "auto" ? r.textContent = n("opt_auto") : r.value === "zh" ? r.textContent = n("opt_zh") : r.value === "ru" ? r.textContent = n("opt_ru") : r.value === "en" && (r.textContent = n("opt_en"));
+                for (y = 0; y < v.options.length; y++) r = v.options[y], r.value === "auto" ? r.textContent = n("opt_auto") : r.value === "zh" ? r.textContent = n("opt_zh") : r.value === "ru" ? r.textContent = n("opt_ru") : r.value === "ar" ? r.textContent = n("opt_ar") : r.value === "en" && (r.textContent = n("opt_en"));
             if (p = document.getElementById("theme-select"), p)
                 for (w = 0; w < p.options.length; w++) u = p.options[w], u.value === "auto" ? u.textContent = n("opt_auto") : u.value === "light" ? u.textContent = n("opt_light") : u.value === "dark" && (u.textContent = n("opt_dark"))
         }
@@ -507,28 +511,10 @@ function upload(n) {
                 href: "/",
                 key: "nav_firmware"
             }, {
-                href: "/uboot.html",
-                key: "nav_uboot"
-            }, {
-                href: "/initramfs.html",
-                key: "nav_initramfs"
-            }, {
-                href: "/factory.html",
-                key: "nav_factory"
-            }, {
-                href: "/backup.html",
-                key: "nav_backup"
-            }, {
-                href: "/reboot.html",
-                key: "nav_reboot"
-            }], it = 0; it < rt.length; it++) c = rt[it], r = document.createElement("a"), r.href = c.href, r.setAttribute("data-nav-key", c.key), r.textContent = n(c.key), p(c.href) && (r.className = "active"), tt.appendChild(r);
-            for (it = 0; it < tt.children.length; it++) {
-                var ct = tt.children[it];
-                ct && ct.getAttribute && ct.getAttribute("data-nav-key") === "nav_reboot" && (ct.onclick = function () {
-                    return confirm(n("reboot_confirm"))
-                })
-            }
-            for (i.appendChild(tt), v = document.createElement("div"), v.className = "app-controls", y = document.createElement("div"), y.className = "app-control-row", w = document.createElement("div"), w.className = "app-control-label", w.setAttribute("data-i18n", "ctl_language"), w.textContent = n("ctl_language"), u = document.createElement("select"), u.className = "app-select", u.id = "lang-select", u.innerHTML = '<option value="auto">' + n("opt_auto") + '<\/option><option value="zh">' + n("opt_zh") + '<\/option><option value="ru">' + n("opt_ru") + '<\/option><option value="en">' + n("opt_en") + "<\/option>", u.addEventListener("change", function () {
+                href: "/advanced.html",
+                key: "nav_advanced"
+            }], it = 0; it < rt.length; it++) c = rt[it], r = document.createElement("a"), r.href = c.href, r.setAttribute("data-nav-key", c.key), r.textContent = n(c.key), (c.key === "nav_firmware" ? p("/") : !p("/")) && (r.className = "active"), tt.appendChild(r);
+            for (i.appendChild(tt), v = document.createElement("div"), v.className = "app-controls", y = document.createElement("div"), y.className = "app-control-row", w = document.createElement("div"), w.className = "app-control-label", w.setAttribute("data-i18n", "ctl_language"), w.textContent = n("ctl_language"), u = document.createElement("select"), u.className = "app-select", u.id = "lang-select", u.innerHTML = '<option value="auto">' + n("opt_auto") + '<\/option><option value="ar">' + n("opt_ar") + '<\/option><option value="zh">' + n("opt_zh") + '<\/option><option value="ru">' + n("opt_ru") + '<\/option><option value="en">' + n("opt_en") + "<\/option>", u.addEventListener("change", function () {
                 a(this.value)
             }), y.appendChild(w), y.appendChild(u), v.appendChild(y), b = document.createElement("div"), b.className = "app-control-row", k = document.createElement("div"), k.className = "app-control-label", k.setAttribute("data-i18n", "ctl_theme"), k.textContent = n("ctl_theme"), f = document.createElement("select"), f.className = "app-select", f.id = "theme-select", f.innerHTML = '<option value="auto">' + n("opt_auto") + '<\/option><option value="light">' + n("opt_light") + '<\/option><option value="dark">' + n("opt_dark") + "<\/option>", f.addEventListener("change", function () {
                 l(this.value)
@@ -536,14 +522,30 @@ function upload(n) {
             s.appendChild(h);
             t.uiReady = !0;
             o();
-            e(document)
+            e(document);
+            confirmHandlers()
+        }
+    }
+
+    function confirmHandlers() {
+        for (var els = document.querySelectorAll("[data-confirm-key]"), i = 0; i < els.length; i++) {
+            var el = els[i];
+            if (el.getAttribute("data-confirm-bound")) continue;
+            el.setAttribute("data-confirm-bound", "1");
+            el.addEventListener("click", function (ev) {
+                var key = this.getAttribute("data-confirm-key");
+                if (key && !confirm(n(key))) {
+                    ev.preventDefault();
+                    return false
+                }
+            })
         }
     }
 
     function o() {
         var t = document.getElementById("lang-select"),
             n;
-        t && (t.value = r(f, "auto"));
+        t && (t.value = r(f, "ar"));
         n = document.getElementById("theme-select");
         n && (n.value = r(u, "auto"))
     }
@@ -559,12 +561,12 @@ function upload(n) {
         b()
     }
     var u = "fsdata_theme",
-        f = "fsdata_lang",
+        f = "fsdata_lang_v2",
         t = {
             uiReady: !1,
             themePref: "auto",
-            langPref: "auto",
-            lang: "en"
+            langPref: "ar",
+            lang: "ar"
         },
         i = {
             en: {
@@ -667,7 +669,141 @@ function upload(n) {
                 sysinfo_flash_nmbm: "NMBM:",
                 sysinfo_mtdparts: "mtdparts:",
                 sysinfo_mtdids: "mtdids:",
-                sysinfo_more: "Details"
+                sysinfo_more: "Details",
+                nav_advanced: "Advanced recovery",
+                page_advanced_title: "Advanced recovery",
+                h_advanced: "ADVANCED RECOVERY",
+                advanced_intro: "Advanced recovery tools. For normal system flashing use the Firmware upgrade page.",
+                card_uboot_desc: 'Full U-Boot image (SPL + U-Boot). Do not use <code>u-boot.img</code>.',
+                card_initramfs_desc: 'OpenWrt/ImmortalWrt initramfs image (e.g. <code>...-initramfs-kernel.bin</code>). After it boots, run sysupgrade with <code>...-squashfs-sysupgrade.bin</code>.',
+                card_factory_desc: 'Raw factory partition backup (wireless calibration/MACs, typically 512 KiB). Dangerous.',
+                card_backup_desc: 'Download partition or full-flash backups.',
+                card_reboot_desc: 'Reboot the device.',
+                advanced_note: 'U-Boot cannot write an OpenWrt/ImmortalWrt sysupgrade tar directly. Boot an initramfs first, then run sysupgrade inside OpenWrt.',
+                help_firmware: '<strong>Supported file here:</strong> a complete <strong>raw firmware image</strong> for this device (kernel + rootfs/UBI), such as a vendor/stock full firmware image or a raw dump of the firmware partition.<br><strong>Do not use here:</strong> the official OpenWrt/ImmortalWrt <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code> (a tar archive, not a raw image), <code dir="ltr">...-initramfs-kernel.bin</code>, a U-Boot image, or a factory backup.<br><br><strong>To install OpenWrt/ImmortalWrt:</strong> open <em>Advanced recovery → Initramfs boot</em> and boot an initramfs image (e.g. <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-initramfs-kernel.bin</code>), then run <code dir="ltr">sysupgrade</code> inside OpenWrt with <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code>. U-Boot cannot write a sysupgrade tar directly.',
+                help_uboot: '<strong>Supported file here:</strong> a complete U-Boot image for this device (SPL + U-Boot), e.g. a U-Boot image built for ZR-2660 with Web Failsafe.<br><strong>Do not use here:</strong> <code dir="ltr">u-boot.img</code> (stage 2 only), a firmware image, an initramfs/sysupgrade image, or a factory backup.',
+                help_initramfs: '<strong>Supported file here:</strong> an initramfs image for this device (FIT or legacy uImage), e.g. <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-initramfs-kernel.bin</code>. It boots from RAM and does not write to flash.<br><strong>After it boots:</strong> use OpenWrt/ImmortalWrt (LuCI → System → Backup/Flash Firmware or SSH <code dir="ltr">sysupgrade</code>) with <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code>.<br><strong>Do not use here:</strong> a sysupgrade tar, a kernel image extracted from a sysupgrade archive, a U-Boot image, or a factory backup.',
+                help_factory: '<strong>Supported file here:</strong> a raw backup of the factory partition (wireless calibration/EEPROM and MACs), typically 512 KiB, from this same device.<br><strong>Do not use here:</strong> firmware, U-Boot, initramfs, or sysupgrade images. Wrong data can permanently break Wi-Fi calibration/MACs.',
+                help_backup: '<strong>This page only downloads a backup:</strong> a partition or a custom range. It does not upload or write anything to flash.',
+                opt_ar: "العربية"
+            },
+            ar: {
+                brand: "وضع استعادة النظام",
+                nav_firmware: "تفليش النظام",
+                nav_advanced: "إنقاذ متقدم",
+                nav_uboot: "تحديث U-Boot",
+                nav_initramfs: "إقلاع Initramfs",
+                nav_factory: "تحديث Factory",
+                nav_backup: "نسخ احتياطي",
+                nav_reboot: "إعادة تشغيل",
+                ctl_language: "🌐 اللغة",
+                ctl_theme: "🎨 المظهر",
+                opt_auto: "تلقائي",
+                opt_light: "فاتح",
+                opt_dark: "داكن",
+                opt_zh: "中文",
+                opt_en: "English",
+                opt_ru: "Русский",
+                opt_ar: "العربية",
+                page_firmware_title: "تفليش النظام",
+                h_firmware: "تفليش النظام",
+                hint_firmware: "أنت على وشك تحديث <strong>النظام (firmware)</strong> في الجهاز.<br>اختر الملف من جهازك ثم اضغط زر <strong>رفع</strong>.",
+                other_warnings: "تحذيرات",
+                warn_no_poweroff: "لا تفصل الكهرباء أثناء التحديث",
+                warn_restart: "إذا سارت الأمور بشكل صحيح سيعيد الجهاز التشغيل",
+                warn_choose_fw: "تأكد من أنك اخترت صورة firmware الصحيحة لهذا الجهاز",
+                btn_upload: "رفع",
+                prompt_update: "إذا كانت المعلومات أعلاه صحيحة، اضغط «تحديث».",
+                btn_update: "تحديث",
+                page_uboot_title: "تحديث U-Boot",
+                h_uboot: "تحديث U-BOOT",
+                hint_uboot: "أنت على وشك تحديث <strong>U-Boot (الـ Bootloader)</strong> في الجهاز.<br>اختر الملف من جهازك ثم اضغط زر <strong>رفع</strong>.",
+                warn_choose_uboot: "تأكد من أنك اخترت صورة U-Boot الصحيحة لهذا الجهاز",
+                warn_uboot_danger: "تحديث U-Boot عملية خطرة جدًا وقد يؤدي الخطأ إلى تعطيل الجهاز!",
+                page_initramfs_title: "إقلاع Initramfs",
+                h_initramfs: "إقلاع INITRAMFS",
+                hint_initramfs: "أنت على وشك إقلاع <strong>initramfs</strong> في الجهاز.<br>اختر الملف من جهازك ثم اضغط زر <strong>رفع</strong>.",
+                warn_boot_initramfs: "إذا سارت الأمور بشكل صحيح سيقلك الجهاز إلى initramfs",
+                warn_choose_initramfs: "تأكد من أنك اخترت صورة initramfs الصحيحة لهذا الجهاز",
+                prompt_boot: "إذا كانت المعلومات أعلاه صحيحة، اضغط «إقلاع».",
+                btn_boot: "إقلاع",
+                page_flashing_title: "التحديث قيد التنفيذ",
+                h_update_in_progress: "التحديث قيد التنفيذ",
+                p_update_in_progress: "تم رفع الملف بنجاح! التحديث جارٍ، انتظر إعادة التشغيل التلقائية.<br>قد يستغرق التحديث عدة دقائق حسب حجم الصورة.",
+                h_update_completed: "اكتمل التحديث",
+                p_update_completed: "تم تحديث الجهاز بنجاح! جارٍ إعادة التشغيل...",
+                page_booting_title: "إقلاع Initramfs",
+                h_booting_initramfs: "جارٍ إقلاع INITRAMFS",
+                p_booting_initramfs: "تم رفع الملف بنجاح! جارٍ الإقلاع، انتظر...<br>قد تصبح الصفحة غير مستجيبة لفترة قصيرة.",
+                h_boot_success: "نجح الإقلاع",
+                p_boot_success: "تم إقلاع الجهاز إلى initramfs بنجاح!",
+                page_fail_title: "فشل التحديث",
+                h_update_failed: "فشل التحديث",
+                fail_detail_html: "<strong>حدث خطأ أثناء التحديث</strong><br>ربما اخترت ملفًا غير صحيح. حاول مرة أخرى. يمكنك أيضًا رؤية المزيد من التفاصيل في طرف U-Boot (UART).",
+                page_success_title: "نجاح",
+                h_success: "نجاح",
+                p_success: "تم",
+                page_404_title: "404 - غير موجود",
+                page_not_found: "الصفحة غير موجودة",
+                page_factory_title: "تحديث Factory",
+                h_factory: "تحديث FACTORY",
+                hint_factory: "أنت على وشك تحديث قسم <strong>Factory (معايرة الواي فاي)</strong> في الجهاز.<br>اختر الملف من جهازك ثم اضغط زر <strong>رفع</strong>.",
+                warn_factory_danger: "تحديث قسم factory قد يضر الجهاز أو يفسد بيانات المعايرة",
+                page_backup_title: "نسخ احتياطي",
+                h_backup: "نسخ احتياطي",
+                hint_backup: "تنزيل نسخة احتياطية من تخزين الجهاز بصيغة <strong>ملف ثنائي</strong>.<br>ستُنقل البيانات إلى المتصفح وتُحفظ على جهازك.",
+                backup_label_mode: "الوضع:",
+                backup_label_target: "الهدف:",
+                backup_label_start: "البداية:",
+                backup_label_end: "النهاية (غير شاملة):",
+                backup_mode_part: "نسخ قسم",
+                backup_mode_range: "نطاق مخصص",
+                backup_mode_full: "نسخ القرص كاملًا",
+                backup_btn_download: "تنزيل",
+                backup_target_placeholder: "-- اختر --",
+                backup_range_hint: "ملاحظة: يقبل الإدخال العشري و0xHEX ولاحقة KiB (مثل 64KiB).",
+                backup_warn_1: "لا تفصل الكهرباء أثناء النسخ الاحتياطي",
+                backup_warn_2: "النطاق المخصص يقرأ بايتات خام؛ احترس من العناوين",
+                backup_warn_3: "النسخ الكبيرة قد تستغرق وقتًا طويلًا حسب سرعة التخزين",
+                backup_status_starting: "جارٍ البدء...",
+                backup_status_downloading: "جارٍ التنزيل:",
+                backup_status_preparing: "جارٍ تحضير الملف...",
+                backup_status_done: "تم:",
+                backup_error_no_target: "اختر هدفًا",
+                backup_error_bad_range: "أدخل بداية/نهاية صحيحة",
+                backup_error_http: "خطأ HTTP",
+                backup_error_exception: "خطأ:",
+                backup_target_full_disk: "القرص كامل",
+                page_reboot_title: "إعادة تشغيل",
+                h_reboot: "إعادة تشغيل الجهاز",
+                reboot_info: "أُرسل طلب إعادة التشغيل. انتظر...<br>قد تصبح الصفحة غير مستجيبة لفترة قصيرة.",
+                reboot_warn_1: "لا تفصل الكهرباء أثناء إعادة التشغيل",
+                reboot_confirm: "إعادة تشغيل الجهاز الآن؟",
+                sysinfo_loading: "جارٍ تحميل معلومات النظام...",
+                sysinfo_board: "اللوحة:",
+                sysinfo_ram: "الذاكرة:",
+                sysinfo_unknown: "غير معروف",
+                sysinfo_compat: "التوافق:",
+                sysinfo_flash: "الفلاش:",
+                sysinfo_flash_raw: "خام:",
+                sysinfo_flash_nmbm: "NMBM:",
+                sysinfo_mtdparts: "mtdparts:",
+                sysinfo_mtdids: "mtdids:",
+                sysinfo_more: "تفاصيل",
+                page_advanced_title: "إنقاذ متقدم",
+                h_advanced: "إنقاذ متقدم",
+                advanced_intro: "أدوات الإنقاذ المتقدمة. لتفليش النظام العادي استخدم صفحة تفليش النظام.",
+                card_uboot_desc: 'صورة U-Boot كاملة (SPL + U-Boot). لا تستخدم <code>u-boot.img</code>.',
+                card_initramfs_desc: 'صورة initramfs رسمية لـ OpenWrt/ImmortalWrt (مثل <code>...-initramfs-kernel.bin</code>). بعد إقلاعها نفّذ sysupgrade بملف <code>...-squashfs-sysupgrade.bin</code>.',
+                card_factory_desc: 'نسخة خام من قسم factory (معايرة الواي فاي وMACs، عادة 512 KiB). عملية خطرة.',
+                card_backup_desc: 'تنزيل نسخة احتياطية من الأقسام أو الفلاش كاملًا.',
+                card_reboot_desc: 'إعادة تشغيل الجهاز.',
+                advanced_note: 'لا يستطيع U-Boot كتابة صورة sysupgrade (tar) من OpenWrt/ImmortalWrt مباشرة. أقلع initramfs أولًا، ثم نفّذ sysupgrade من داخل OpenWrt.',
+                help_firmware: '<strong>الملف المدعوم هنا:</strong> صورة <strong>firmware خام كاملة</strong> لهذا الجهاز (نواة + نظام ملفات/UBI)، مثل صورة المصنع/stock الكاملة أو نسخة raw من قسم firmware.<br><strong>لا تستخدم هنا:</strong> ملف <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code> الرسمي من OpenWrt/ImmortalWrt (فهو أرشيف tar وليس صورة خام)، ولا <code dir="ltr">...-initramfs-kernel.bin</code>، ولا صورة U-Boot، ولا نسخة factory.<br><br><strong>لتثبيت OpenWrt/ImmortalWrt:</strong> افتح <em>إنقاذ متقدم ← Initramfs boot</em> وأقلع صورة initramfs (مثل <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-initramfs-kernel.bin</code>)، ثم نفّذ <code dir="ltr">sysupgrade</code> داخل OpenWrt بملف <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code>. لا يمكن لـ U-Boot كتابة صورة sysupgrade مباشرة.',
+                help_uboot: '<strong>الملف المدعوم هنا:</strong> صورة U-Boot كاملة لهذا الجهاز (SPL + U-Boot)، مثل صورة U-Boot المبنية خصيصًا لـ ZR-2660 مع Web Failsafe.<br><strong>لا تستخدم هنا:</strong> <code dir="ltr">u-boot.img</code> (المرحلة الثانية فقط)، ولا صورة firmware أو initramfs أو sysupgrade أو factory.',
+                help_initramfs: '<strong>الملف المدعوم هنا:</strong> صورة initramfs رسمية لهذا الجهاز (FIT أو uImage قديم)، مثل <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-initramfs-kernel.bin</code>. تُقلع من الرام ولا تكتب على الفلاش.<br><strong>بعد الإقلاع:</strong> استخدم OpenWrt/ImmortalWrt (LuCI ← System ← Backup/Flash Firmware أو SSH <code dir="ltr">sysupgrade</code>) مع <code dir="ltr">immortalwrt-23.05-snapshot-r28361-b0399dc206-ramips-mt7621-z-router_zr-2660-squashfs-sysupgrade.bin</code>.<br><strong>لا تستخدم هنا:</strong> صورة sysupgrade (tar)، أو ملف kernel مستخرج من sysupgrade، أو U-Boot، أو factory.',
+                help_factory: '<strong>الملف المدعوم هنا:</strong> نسخة خام من قسم factory (معايرة الواي فاي/EEPROM وMACs) من نفس الجهاز، عادة 512 KiB.<br><strong>لا تستخدم هنا:</strong> firmware أو U-Boot أو initramfs أو sysupgrade. البيانات الخاطئة قد تفسد معايرة الواي فاي/MACs بشكل دائم.',
+                help_backup: '<strong>هذه الصفحة للتنزيل فقط:</strong> تنزيل نسخة احتياطية من قسم أو نطاق مخصص. لا ترفع أو تكتب أي شيء على الفلاش.'
             },
             zh: {
                 brand: "系统恢复模式",
