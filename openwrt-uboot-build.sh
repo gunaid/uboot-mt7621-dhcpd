@@ -65,9 +65,17 @@ cp "$ROOT/openwrt-uboot/mt7621_zr2660_defconfig" "$ROOT/u-boot-2026.07/configs/"
 mkdir -p "$ROOT/u-boot-2026.07/defenvs"
 cp "$ROOT/openwrt-uboot/zr2660_env" "$ROOT/u-boot-2026.07/defenvs/zr2660_env"
 cp "$ROOT/openwrt-uboot/board_nmbm.c" "$ROOT/u-boot-2026.07/arch/mips/mach-mtmips/mt7621/"
-if [ ! -f "$ROOT/u-boot-2026.07/.zr2660-board-applied" ]; then
-  patch -p1 -d "$ROOT/u-boot-2026.07" < "$ROOT/openwrt-uboot/zr2660-board.patch" || exit 1
-  touch "$ROOT/u-boot-2026.07/.zr2660-board-applied"
+DTSMAKE="$ROOT/u-boot-2026.07/arch/mips/dts/Makefile"
+if ! grep -q 'mediatek,mt7621-zr2660.dtb' "$DTSMAKE"; then
+  if grep -q 'mediatek,mt7621-nand-rfb.dtb' "$DTSMAKE"; then
+    sed -i '/mediatek,mt7621-nand-rfb.dtb/a dtb-$(CONFIG_BOARD_MT7621_NAND_RFB) += mediatek,mt7621-zr2660.dtb' "$DTSMAKE"
+  else
+    echo 'dtb-$(CONFIG_BOARD_MT7621_NAND_RFB) += mediatek,mt7621-zr2660.dtb' >> "$DTSMAKE"
+  fi
+fi
+MTMAKE="$ROOT/u-boot-2026.07/arch/mips/mach-mtmips/mt7621/Makefile"
+if ! grep -q 'board_nmbm.o' "$MTMAKE"; then
+  printf '\nifneq ($(CONFIG_XPL_BUILD),y)\nobj-$(CONFIG_NMBM_MTD) += board_nmbm.o\nendif\n' >> "$MTMAKE"
 fi
 
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
