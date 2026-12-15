@@ -1,0 +1,18 @@
+--- a/arch/mips/dts/Makefile
++++ b/arch/mips/dts/Makefile
+@@ -18,3 +18,4 @@
+ dtb-$(CONFIG_BOARD_MT7620_MT7530_RFB) += mediatek,mt7620-mt7530-rfb.dtb
+ dtb-$(CONFIG_BOARD_MT7621_RFB) += mediatek,mt7621-rfb.dtb
+ dtb-$(CONFIG_BOARD_MT7621_NAND_RFB) += mediatek,mt7621-nand-rfb.dtb
++dtb-$(CONFIG_BOARD_MT7621_NAND_RFB) += mediatek,mt7621-zr2660.dtb
+--- a/arch/mips/mach-mtmips/mt7621/Makefile
++++ b/arch/mips/mach-mtmips/mt7621/Makefile
+@@ -3,3 +3,7 @@
+ obj-y += init.o
+ obj-y += serial.o
++
++ifneq ($(CONFIG_XPL_BUILD),y)
++obj-$(CONFIG_NMBM_MTD) += board_nmbm.o
++endif
+ 
+
