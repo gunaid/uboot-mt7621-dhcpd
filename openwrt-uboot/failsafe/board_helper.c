@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <vsprintf.h>
 #include <linux/string.h>
+#include <linux/kernel.h>
+#include <asm/gpio.h>
 #include "../board/mediatek/common/boot_helper.h"
 
 int boot_image_from_mem(ulong data_load_addr, size_t image_size,
@@ -49,3 +51,34 @@ static int do_mtkboardboot(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(mtkboardboot, 1, 0, do_mtkboardboot,
 	   "Boot the installed firmware via the configured bootcmd", "");
+
+static int failsafe_button_pressed(void)
+{
+	static const unsigned int buttons[] = { 16, 18 };
+	unsigned int i;
+
+	for (i = 0; i < ARRAY_SIZE(buttons); i++) {
+		gpio_request(buttons[i], "failsafe");
+		gpio_direction_input(buttons[i]);
+		if (gpio_get_value(buttons[i]) == 0)
+			return buttons[i];
+	}
+
+	return -1;
+}
+
+static int do_failsafe_check(struct cmd_tbl *cmdtp, int flag, int argc,
+			     char *const argv[])
+{
+	int pin = failsafe_button_pressed();
+
+	if (pin < 0)
+		return 0;
+
+	printf("Recovery button (GPIO%d) pressed, starting Web failsafe...\n",
+	       pin);
+	return run_command("httpd", 0);
+}
+
+U_BOOT_CMD(failsafe_check, 1, 0, do_failsafe_check,
+	   "Check recovery buttons and start the Web failsafe", "");
