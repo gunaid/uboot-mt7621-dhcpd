@@ -59,7 +59,7 @@ U_BOOT_CMD(mtkboardboot, 1, 0, do_mtkboardboot,
 
 static int failsafe_button_pressed(void)
 {
-	static const unsigned int buttons[] = { 16, 18 };
+	static const unsigned int buttons[] = { 18 };
 	unsigned int i;
 
 	for (i = 0; i < ARRAY_SIZE(buttons); i++) {
