@@ -106,6 +106,18 @@ if ! grep -q 'void arp_wait_clear(void);' "$ROOT/u-boot-2026.07/net/arp.h"; then
   echo 'void arp_wait_clear(void);' >> "$ROOT/u-boot-2026.07/net/arp.h"
 fi
 
+# Yuzhii MT798x failsafe Web UI and its board compatibility headers
+cp -r "$ROOT/openwrt-uboot/failsafe" "$ROOT/u-boot-2026.07/failsafe"
+cp -r "$ROOT/openwrt-uboot/include/failsafe" "$ROOT/u-boot-2026.07/include/"
+mkdir -p "$ROOT/u-boot-2026.07/board/mediatek/common"
+cp "$ROOT/openwrt-uboot/board/mediatek/common/"*.h "$ROOT/u-boot-2026.07/board/mediatek/common/"
+if ! grep -q 'source "failsafe/Kconfig"' "$ROOT/u-boot-2026.07/Kconfig"; then
+  echo 'source "failsafe/Kconfig"' >> "$ROOT/u-boot-2026.07/Kconfig"
+fi
+if ! grep -q 'obj-$(CONFIG_WEBUI_FAILSAFE) += failsafe/' "$ROOT/u-boot-2026.07/Makefile"; then
+  echo 'obj-$(CONFIG_WEBUI_FAILSAFE) += failsafe/' >> "$ROOT/u-boot-2026.07/Makefile"
+fi
+
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
   curl -L --fail -o u-boot-2026.07/mt7621_stage_sram.bin \
     https://raw.githubusercontent.com/mtk-openwrt/mt7621-lowlevel-preloader/master/mt7621_stage_sram_noprint.bin
