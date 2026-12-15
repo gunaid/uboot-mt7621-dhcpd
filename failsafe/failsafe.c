@@ -468,6 +468,13 @@ static int do_httpd(cmd_tbl_t *cmdtp, int flag, int argc,
 		if (fw_type == FAILSAFE_FW_INITRAMFS) {
 			char cmd[64];
 
+			/*
+			 * The normal boot menu may already have set root= for
+			 * the NAND system.  An initramfs must boot from its
+			 * built-in rootfs, so use only the UART console here.
+			 * This is in-RAM only and does not change the saved env.
+			 */
+			env_set("bootargs", "console=ttyS0,115200");
 			printf("Booting initramfs from 0x%lx\n",
 			       (ulong)upload_data);
 			snprintf(cmd, sizeof(cmd), "bootm 0x%lx",
