@@ -82,6 +82,7 @@ fi
 cp "$ROOT/openwrt-uboot/mtk-net/net/"*.c "$ROOT/u-boot-2026.07/net/"
 cp "$ROOT/openwrt-uboot/mtk-net/net/"*.h "$ROOT/u-boot-2026.07/net/"
 cp "$ROOT/openwrt-uboot/mtk-net/include/net/"*.h "$ROOT/u-boot-2026.07/include/net/"
+cp "$ROOT/openwrt-uboot/mtk-net/include/net_abort.h" "$ROOT/u-boot-2026.07/include/"
 if ! grep -q 'config MTK_TCP' "$ROOT/u-boot-2026.07/net/Kconfig"; then
   cat "$ROOT/openwrt-uboot/mtk-net/Kconfig.mtk" >> "$ROOT/u-boot-2026.07/net/Kconfig"
 fi
