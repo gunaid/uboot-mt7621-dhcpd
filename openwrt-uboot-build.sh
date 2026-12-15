@@ -88,6 +88,22 @@ fi
 if ! grep -q 'mtk_tcp.o' "$ROOT/u-boot-2026.07/net/Makefile"; then
   cat "$ROOT/openwrt-uboot/mtk-net/Makefile.mtk" >> "$ROOT/u-boot-2026.07/net/Makefile"
 fi
+if ! grep -q 'void arp_wait_clear' "$ROOT/u-boot-2026.07/net/arp.c"; then
+  cat >> "$ROOT/u-boot-2026.07/net/arp.c" <<'EOF'
+
+void arp_wait_clear(void)
+{
+	net_arp_wait_packet_ip.s_addr = 0;
+	net_arp_wait_reply_ip.s_addr = 0;
+	arp_wait_packet_ethaddr = NULL;
+	arp_wait_tx_packet_size = 0;
+	arp_wait_try = 0;
+}
+EOF
+fi
+if ! grep -q 'void arp_wait_clear(void);' "$ROOT/u-boot-2026.07/net/arp.h"; then
+  echo 'void arp_wait_clear(void);' >> "$ROOT/u-boot-2026.07/net/arp.h"
+fi
 
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
   curl -L --fail -o u-boot-2026.07/mt7621_stage_sram.bin \
