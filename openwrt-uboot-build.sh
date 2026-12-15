@@ -109,6 +109,8 @@ fi
 # Yuzhii MT798x failsafe Web UI and its board compatibility headers
 cp -r "$ROOT/openwrt-uboot/failsafe" "$ROOT/u-boot-2026.07/failsafe"
 cp -r "$ROOT/openwrt-uboot/include/failsafe" "$ROOT/u-boot-2026.07/include/"
+# Install the Node.js tools used to minify/compress the embedded Web UI.
+(cd "$ROOT/u-boot-2026.07/failsafe/embedded" && npm ci --no-audit --no-fund)
 mkdir -p "$ROOT/u-boot-2026.07/board/mediatek/common"
 cp "$ROOT/openwrt-uboot/board/mediatek/common/"*.h "$ROOT/u-boot-2026.07/board/mediatek/common/"
 if ! grep -q 'source "failsafe/Kconfig"' "$ROOT/u-boot-2026.07/Kconfig"; then
