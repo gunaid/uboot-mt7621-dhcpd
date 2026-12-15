@@ -115,7 +115,7 @@ if ! grep -q 'source "failsafe/Kconfig"' "$ROOT/u-boot-2026.07/Kconfig"; then
   echo 'source "failsafe/Kconfig"' >> "$ROOT/u-boot-2026.07/Kconfig"
 fi
 if ! grep -q 'libs-$(CONFIG_WEBUI_FAILSAFE) += failsafe/' "$ROOT/u-boot-2026.07/Makefile"; then
-  echo 'libs-$(CONFIG_WEBUI_FAILSAFE) += failsafe/' >> "$ROOT/u-boot-2026.07/Makefile"
+  sed -i '/^libs-y.*sort.*libs-y/i libs-$(CONFIG_WEBUI_FAILSAFE) += failsafe/' "$ROOT/u-boot-2026.07/Makefile"
 fi
 
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
