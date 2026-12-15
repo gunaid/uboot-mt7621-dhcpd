@@ -9,6 +9,11 @@ DEFAULT_CONFIG_DIR="configs-mt7621"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOARD="${BOARD:-}"
+
+if [[ "${BOARD}" == "openwrt-zr2660" ]]; then
+  exec bash "${SCRIPT_DIR}/openwrt-uboot-build.sh"
+fi
+
 LOADED_DEFCONFIG=""
 DEFCONFIG_ARGS=()
 

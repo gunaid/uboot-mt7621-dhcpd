@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+echo "=== OpenWrt U-Boot 2026.07 MT7621 reference build ==="
+
+# U-Boot 2026.07 needs Python 3; the workflow's Yuzhii step switches
+# /usr/bin/python to Python 2, so restore Python 3 and install host tools.
+sudo apt-get update
+sudo apt-get install -y \
+  build-essential bison flex libssl-dev libgnutls28-dev \
+  python3-dev python3-pip python3-setuptools python3-pyelftools python3-ply \
+  swig device-tree-compiler xz-utils bc libelf-dev uuid-dev pkg-config
+sudo ln -sf /usr/bin/python3 /usr/bin/python
+
+# Find the MIPS toolchain downloaded by the workflow, or fetch it.
+GCC="$(find "$ROOT" -name 'mipsel-openwrt-linux-musl-gcc' -print -quit || true)"
+if [ -z "$GCC" ]; then
+  curl -L --fail -o toolchain.tar.xz \
+    https://github.com/DragonBluep/uboot-mt7621/releases/download/20230517/openwrt-toolchain-ramips-mt7621_gcc-12.3.0_musl.Linux-x86_64.tar.xz
+  tar -xJf toolchain.tar.xz
+  GCC="$(find "$ROOT" -name 'mipsel-openwrt-linux-musl-gcc' -print -quit)"
+fi
+if [ -z "$GCC" ]; then
+  echo "ERROR: MIPS toolchain not found"
+  find "$ROOT" -maxdepth 6 -name '*mipsel*gcc*' | head -20 || true
+  exit 1
+fi
+CROSS_COMPILE="$(dirname "$GCC")/mipsel-openwrt-linux-musl-"
+echo "CROSS_COMPILE=$CROSS_COMPILE"
+
+if [ ! -d u-boot-2026.07 ]; then
+  curl -L --fail -o u-boot.tar.gz \
+    https://github.com/u-boot/u-boot/archive/refs/tags/v2026.07.tar.gz
+  tar -xzf u-boot.tar.gz
+fi
+
+if [ ! -d openwrt-src/package/boot/uboot-mediatek/patches ]; then
+  rm -rf openwrt-src
+  git clone --depth 1 --filter=blob:none --sparse \
+    https://github.com/openwrt/openwrt.git openwrt-src
+  git -C openwrt-src sparse-checkout set --no-cone 'package/boot/uboot-mediatek/'
+  git -C openwrt-src fetch --depth 1 --filter=blob:none origin \
+    14d187f4a3c45fd917881070da15691f3243629d
+  git -C openwrt-src checkout FETCH_HEAD
+fi
+
+PATCHES="$ROOT/openwrt-src/package/boot/uboot-mediatek/patches"
+
+if [ ! -f u-boot-2026.07/.openwrt-patches-applied ]; then
+  cd u-boot-2026.07
+  for p in $(ls "$PATCHES"/*.patch | sort); do
+    echo "== $(basename "$p")"
+    patch -p1 --batch --forward --no-backup-if-mismatch < "$p" || exit 1
+  done
+  touch .openwrt-patches-applied
+  cd "$ROOT"
+fi
+
+if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
+  curl -L --fail -o u-boot-2026.07/mt7621_stage_sram.bin \
+    https://raw.githubusercontent.com/mtk-openwrt/mt7621-lowlevel-preloader/master/mt7621_stage_sram_noprint.bin
+fi
+
+cd u-boot-2026.07
+make mt7621_nand_rfb_defconfig
+scripts/config --disable TOOLS_KWBIMAGE --disable TOOLS_LIBCRYPTO --disable TOOLS_MKEFICAPSULE || true
+make olddefconfig
+make -j"$(nproc)" CROSS_COMPILE="$CROSS_COMPILE" 2>&1 | tee build.log
+
+mkdir -p "$ROOT/archive"
+cp u-boot-mt7621.bin "$ROOT/archive/u-boot-mt7621.bin"
+[ -f u-boot.bin ] && cp u-boot.bin "$ROOT/archive/u-boot.bin" || true
+cp .config "$ROOT/archive/u-boot-mt7621.config"
+cp build.log "$ROOT/archive/openwrt-u-boot-build.log"
+echo "=== Build complete; artifacts in archive/ ==="
