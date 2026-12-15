@@ -59,13 +59,24 @@ if [ ! -f u-boot-2026.07/.openwrt-patches-applied ]; then
   cd "$ROOT"
 fi
 
+# ZR-2660 board files and small Makefile patch
+cp "$ROOT/openwrt-uboot/mediatek,mt7621-zr2660.dts" "$ROOT/u-boot-2026.07/arch/mips/dts/"
+cp "$ROOT/openwrt-uboot/mt7621_zr2660_defconfig" "$ROOT/u-boot-2026.07/configs/"
+mkdir -p "$ROOT/u-boot-2026.07/defenvs"
+cp "$ROOT/openwrt-uboot/zr2660_env" "$ROOT/u-boot-2026.07/defenvs/zr2660_env"
+cp "$ROOT/openwrt-uboot/board_nmbm.c" "$ROOT/u-boot-2026.07/arch/mips/mach-mtmips/mt7621/"
+if [ ! -f "$ROOT/u-boot-2026.07/.zr2660-board-applied" ]; then
+  patch -p1 -d "$ROOT/u-boot-2026.07" < "$ROOT/openwrt-uboot/zr2660-board.patch" || exit 1
+  touch "$ROOT/u-boot-2026.07/.zr2660-board-applied"
+fi
+
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
   curl -L --fail -o u-boot-2026.07/mt7621_stage_sram.bin \
     https://raw.githubusercontent.com/mtk-openwrt/mt7621-lowlevel-preloader/master/mt7621_stage_sram_noprint.bin
 fi
 
 cd u-boot-2026.07
-make mt7621_nand_rfb_defconfig
+make mt7621_zr2660_defconfig
 scripts/config --disable TOOLS_KWBIMAGE --disable TOOLS_LIBCRYPTO --disable TOOLS_MKEFICAPSULE || true
 make olddefconfig
 make -j"$(nproc)" CROSS_COMPILE="$CROSS_COMPILE" 2>&1 | tee build.log
