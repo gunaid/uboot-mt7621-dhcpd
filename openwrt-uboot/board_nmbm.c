@@ -3,7 +3,7 @@
  * MT7621 NMBM initialization for the Z-ROUTER ZR-2660.
  */
 
-#include <common.h>
+#include <stdio.h>
 #include <nand.h>
 #include <mtd.h>
 #include <linux/mtd/mtd.h>
