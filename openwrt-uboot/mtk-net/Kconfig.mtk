@@ -1,0 +1,64 @@
+config MTK_TCP
+	bool "Enable MediaTek TCP framework"
+	depends on NET_LEGACY
+	default n
+	help
+	  Enable MediaTek TCP framework that allows customized features.
+
+config MTK_TCP_VERBOSE
+	bool "Enable verbose logging for MTK TCP stack"
+	default n
+	depends on MTK_TCP
+	help
+	  Enable verbose debug logging for the MTK TCP stack.
+
+config MTK_HTTPD
+	bool "Enable MediaTek HTTPD framework"
+	default n
+	depends on MTK_TCP
+	help
+	  Enable MediaTek HTTPD framework.
+
+config MTK_TELNETD
+	bool "Minimal telnet server for MediaTek web failsafe"
+	default n
+	depends on MTK_TCP
+	select CONSOLE_RECORD
+	help
+	  Enable a minimal telnet server over TCP port 23.
+
+config MTK_DHCPD
+	bool "Minimal DHCP server for MediaTek web failsafe"
+	default n
+	depends on MTK_TCP
+	help
+	  Enable a minimal DHCPv4 server while the web failsafe UI is running.
+
+config MTK_DHCPD_USE_CONFIG_IP
+	bool "Use CONFIG_IPADDR/CONFIG_NETMASK and configurable pool"
+	default y
+	depends on MTK_DHCPD
+
+config MTK_DHCPD_POOL_START_HOST
+	int "DHCP pool start host address"
+	default 100
+	depends on MTK_DHCPD_USE_CONFIG_IP
+
+config MTK_DHCPD_POOL_SIZE
+	int "DHCP pool size"
+	default 101
+	depends on MTK_DHCPD_USE_CONFIG_IP
+
+config MTK_DNSD
+	bool "Minimal DNS server for MediaTek web failsafe"
+	default n
+	depends on MTK_TCP
+	help
+	  Enable a minimal DNS server while the web failsafe UI is running.
+
+config MTK_NET_ABORT
+	bool "Network boot abort (uBootEnter.py compatible)"
+	depends on MTK_HTTPD
+	default y
+	help
+	  Enable network based boot abort.

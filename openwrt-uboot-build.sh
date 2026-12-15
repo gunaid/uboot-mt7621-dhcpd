@@ -78,6 +78,17 @@ if ! grep -q 'board_nmbm.o' "$MTMAKE"; then
   printf '\nifneq ($(CONFIG_XPL_BUILD),y)\nobj-$(CONFIG_NMBM_MTD) += board_nmbm.o\nendif\n' >> "$MTMAKE"
 fi
 
+# MediaTek TCP/HTTP/DHCP/DNS/TELNET stack from Yuzhii MT798x U-Boot
+cp "$ROOT/openwrt-uboot/mtk-net/net/"*.c "$ROOT/u-boot-2026.07/net/"
+cp "$ROOT/openwrt-uboot/mtk-net/net/"*.h "$ROOT/u-boot-2026.07/net/"
+cp "$ROOT/openwrt-uboot/mtk-net/include/net/"*.h "$ROOT/u-boot-2026.07/include/net/"
+if ! grep -q 'config MTK_TCP' "$ROOT/u-boot-2026.07/net/Kconfig"; then
+  cat "$ROOT/openwrt-uboot/mtk-net/Kconfig.mtk" >> "$ROOT/u-boot-2026.07/net/Kconfig"
+fi
+if ! grep -q 'mtk_tcp.o' "$ROOT/u-boot-2026.07/net/Makefile"; then
+  cat "$ROOT/openwrt-uboot/mtk-net/Makefile.mtk" >> "$ROOT/u-boot-2026.07/net/Makefile"
+fi
+
 if [ ! -f u-boot-2026.07/mt7621_stage_sram.bin ]; then
   curl -L --fail -o u-boot-2026.07/mt7621_stage_sram.bin \
     https://raw.githubusercontent.com/mtk-openwrt/mt7621-lowlevel-preloader/master/mt7621_stage_sram_noprint.bin
