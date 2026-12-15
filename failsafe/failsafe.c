@@ -345,23 +345,16 @@ static void result_handler(enum httpd_uri_handler_status status,
 
 	if (status == HTTP_CB_CLOSED) {
 		if (upgrade_success) {
-			/*
-			 * Close all HTTP connections first.  Firmware, U-Boot and
-			 * factory updates reboot from do_httpd(); initramfs must
-			 * instead be booted from RAM here, before the unconditional
-			 * reset below can run.
-			 */
 			tcp_close_all_conn();
 
 			if (fw_type == FAILSAFE_FW_INITRAMFS) {
-				char cmd[64];
-
-				printf("Booting initramfs from 0x%lx\n",
-				       (ulong)upload_data);
-				snprintf(cmd, sizeof(cmd), "bootm 0x%lx",
-					 (ulong)upload_data);
-				run_command(cmd, 0);
-				printf("initramfs boot failed\n");
+				/*
+				 * Do not boot from inside the HTTP callback.  Let
+				 * net_loop() return to do_httpd(), which then runs
+				 * bootm from a normal command context.
+				 */
+				net_set_state(NETLOOP_SUCCESS);
+				return;
 			}
 
 			do_reset(NULL, 0, 0, NULL);
@@ -475,9 +468,13 @@ static int do_httpd(cmd_tbl_t *cmdtp, int flag, int argc,
 		if (fw_type == FAILSAFE_FW_INITRAMFS) {
 			char cmd[64];
 
-			/* initramfs is expected to be a FIT image */
-			snprintf(cmd, sizeof(cmd), "bootm 0x%lx", (ulong)upload_data);
+			printf("Booting initramfs from 0x%lx\n",
+			       (ulong)upload_data);
+			snprintf(cmd, sizeof(cmd), "bootm 0x%lx",
+				 (ulong)upload_data);
 			run_command(cmd, 0);
+			printf("initramfs boot failed\n");
+			do_reset(NULL, 0, 0, NULL);
 		} else {
 			do_reset(NULL, 0, 0, NULL);
 		}
