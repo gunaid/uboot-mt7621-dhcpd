@@ -90,7 +90,7 @@ int __weak failsafe_write_image(const void *data, size_t size, failsafe_fw_t fw)
  *
  * The poll loop responds by calling eth_init() to bring ethernet back up
  * and re-registering the DHCP UDP handler.  These operations MUST happen
- * at the poll-loop level, OUTSIDE the eth_rx() → TCP callback chain, to
+ * at the poll-loop level, OUTSIDE the eth_rx() â†’ TCP callback chain, to
  * avoid corrupting the DMA receive-descriptor state.
  */
 void failsafe_notify_network_cmd_done(void)
@@ -158,21 +158,17 @@ int start_web_failsafe(void)
 	 */
 	int net_ret = net_init();
 	debug("[FAILSAFE] net_init() returned %d\n", net_ret);
-	if (eth_is_on_demand_init()) {
-		eth_set_current();
-		if (!eth_is_active(eth_get_dev())) {
+	eth_set_current();
+	if (!eth_is_active(eth_get_dev())) {
+		if (eth_init() < 0) {
+			eth_halt();
+			mdelay(300);
 			if (eth_init() < 0) {
-				eth_halt();
-				mdelay(300);
-				if (eth_init() < 0) {
-					debug("Error: failed to initialize ethernet\n");
-					failsafe_httpd_running = false;
-					return -1;
-				}
+				debug("Error: failed to initialize ethernet\n");
+				failsafe_httpd_running = false;
+				return -1;
 			}
 		}
-	} else {
-		eth_init_state_only();
 	}
 	debug("[FAILSAFE] eth initialized\n");
 
@@ -239,14 +235,14 @@ int start_web_failsafe(void)
 	 *
 	 * The reboot is deliberately deferred to this level as well: the
 	 * handler only records the request from within the TCP callback,
-	 * and do_httpd() runs do_reset() here, outside the eth_rx() →
+	 * and do_httpd() runs do_reset() here, outside the eth_rx() â†’
 	 * callback chain.
 	 *
-	 * When telnetd runs a network command (tftp, ping, …) the inner
+	 * When telnetd runs a network command (tftp, ping, â€¦) the inner
 	 * net_loop() calls eth_halt() on exit.  telnetd sets the
 	 * eth_needs_reinit flag (via failsafe_notify_network_cmd_done)
 	 * instead of calling eth_init() inline, because the inline call
-	 * would be inside the outer eth_rx() → TCP callback chain and
+	 * would be inside the outer eth_rx() â†’ TCP callback chain and
 	 * corrupt DMA receive descriptors.  We call eth_init() here at the
 	 * poll-loop level, safely outside the callback chain, and also
 	 * re-register the DHCP handler that net_clear_handlers() removed.
@@ -257,7 +253,7 @@ int start_web_failsafe(void)
 #if defined(CONFIG_MTK_TELNETD)
 		/*
 		 * Run a queued telnet command at poll-loop level, OUTSIDE the
-		 * eth_rx() → TCP callback chain.  A command that enters
+		 * eth_rx() â†’ TCP callback chain.  A command that enters
 		 * net_loop() (tftp, ping, ...) from inside that chain would
 		 * nest eth_rx() over the same DMA RX ring and corrupt it,
 		 * which shows up as a hard hang when the command is aborted.
@@ -309,7 +305,7 @@ int start_web_failsafe(void)
 			 * outer eth_rx()'s DMA descriptor iteration.
 			 *
 			 * net_loop() also calls net_clear_handlers() which
-			 * removes the DHCP UDP handler — re-register it.
+			 * removes the DHCP UDP handler â€” re-register it.
 			 *
 			 * Re-initialize not only when a network command asked
 			 * for it, but also whenever the interface silently
