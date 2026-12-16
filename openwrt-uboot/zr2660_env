@@ -1,4 +1,4 @@
-bootcmd=failsafe_check; mtd read nmbm0 0x83000000 0x180000 0x400000 && bootm 0x83000000
+bootcmd=failsafe_check; mtd list; mtd read nmbm0 0x83000000 0x180000 0x400000; bootm 0x83000000
 bootargs=console=ttyS0,115200 rootfstype=squashfs,jffs2
 mtdids=nmbm0=nmbm0
 mtdparts=nmbm0:512k(u-boot),512k(u-boot-env),512k(factory),-(firmware)
